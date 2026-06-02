@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+
+<div class="auth-shell">
+  <div class="auth-top">
+    <h1>AfroWallet</h1>
+    <p>Phone verification</p>
+  </div>
+
+  <div class="auth-card">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="font-size:2.5rem; margin-bottom:10px;"></div>
+      <h2>Verify Your Phone</h2>
+      <p style="margin-top:6px;">We sent a 6-digit code to <strong><%= phone %></strong></p>
+      <div class="alert alert-info" style="margin-top:14px; font-size:.82rem;">
+        Development mode: Check your terminal/console for the OTP code.
+      </div>
+    </div>
+
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form action="/otp-verify" method="POST">
+      <div class="otp-row">
+        <input class="otp-digit" type="text" name="d1" maxlength="1" inputmode="numeric" autofocus>
+        <input class="otp-digit" type="text" name="d2" maxlength="1" inputmode="numeric">
+        <input class="otp-digit" type="text" name="d3" maxlength="1" inputmode="numeric">
+        <input class="otp-digit" type="text" name="d4" maxlength="1" inputmode="numeric">
+        <input class="otp-digit" type="text" name="d5" maxlength="1" inputmode="numeric">
+        <input class="otp-digit" type="text" name="d6" maxlength="1" inputmode="numeric">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Verify →</button>
+    </form>
+
+    <form action="/otp-resend" method="POST" style="margin-top:14px; text-align:center;">
+      <button type="submit" class="btn btn-ghost btn-full">Resend OTP</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// Auto-advance OTP digits
+const digits = document.querySelectorAll('.otp-digit');
+digits.forEach((inp, i) => {
+  inp.addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g,'');
+    if (e.target.value && i < digits.length - 1) digits[i+1].focus();
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !e.target.value && i > 0) digits[i-1].focus();
+  });
+});
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,91 @@
+<% pageTitle = 'Dashboard' %>
+<%- include('partials/header') %>
+
+<div class="dash-header">
+  <p class="dash-greeting">Good day,</p>
+  <p class="dash-name"><%= user.fullName %> </p>
+  <div class="balance-card">
+    <div class="balance-label">AfroWallet Balance</div>
+    <div class="balance-amount"><small>UGX</small><%= user.balance.toLocaleString() %></div>
+  </div>
+</div>
+
+<div class="dash-body">
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <a href="/send" class="qa-btn">
+      <span class="qa-label">Send</span>
+    </a>
+    <a href="/my-qr" class="qa-btn">
+      <span class="qa-label">My QR</span>
+    </a>
+    <a href="/scan" class="qa-btn">
+      <span class="qa-label">Scan</span>
+    </a>
+    <a href="/topup" class="qa-btn">
+      <span class="qa-label">Top Up</span>
+    </a>
+    <a href="/withdraw" class="qa-btn">
+      <span class="qa-label">Withdraw</span>
+    </a>
+    <a href="/transactions" class="qa-btn">
+      <span class="qa-label">History</span>
+    </a>
+    <a href="/wallet" class="qa-btn">
+      <span class="qa-label">Wallet</span>
+    </a>
+    <a href="/settings" class="qa-btn">
+      <span class="qa-label">Settings</span>
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Sent this month</div>
+      <div class="stat-value red">- UGX <%= sentThisMonth.toLocaleString() %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Received this month</div>
+      <div class="stat-value green">+ UGX <%= recvThisMonth.toLocaleString() %></div>
+    </div>
+  </div>
+
+  <!-- Recent Transactions -->
+  <div class="section-header">
+    <span class="section-title">Recent Transactions</span>
+    <a href="/transactions" class="section-link">See all →</a>
+  </div>
+
+  <div class="tx-card">
+    <% if (transactions && transactions.length > 0) { %>
+      <% transactions.forEach(tx => { %>
+        <div class="tx-item">
+          <div class="tx-icon <%= tx.type === 'deposit' ? 'deposit' : tx.type === 'withdrawal' ? 'withdrawal' : tx.direction %>">
+            <%= tx.type === 'deposit' ? '' : tx.type === 'withdrawal' ? '' : tx.direction === 'sent' ? '' : '' %>
+          </div>
+          <div class="tx-info">
+            <div class="tx-name">
+              <% if (tx.type === 'deposit') { %>Top-up
+              <% } else if (tx.type === 'withdrawal') { %>Withdrawal
+              <% } else { %><%= tx.direction === 'sent' ? tx.receiver : tx.sender %><% } %>
+            </div>
+            <div class="tx-date"><%= new Date(tx.createdAt).toLocaleDateString('en-UG', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) %></div>
+          </div>
+          <div class="tx-amount <%= tx.type === 'deposit' ? 'deposit' : tx.type === 'withdrawal' ? 'withdrawal' : tx.direction %>">
+            <%= tx.direction === 'sent' || tx.type === 'withdrawal' ? '' : '+' %> UGX <%= tx.amount.toLocaleString() %>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="tx-empty">
+        <div style="font-size:2rem;margin-bottom:8px;"></div>
+        No transactions yet. Start by sending money or topping up.
+      </div>
+    <% } %>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

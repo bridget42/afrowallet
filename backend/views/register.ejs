@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<div class="auth-shell">
+  <div class="auth-top">
+    <h1>AfroWallet</h1>
+    <p>Create your free account</p>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <a href="/login"    class="auth-tab" style="text-decoration:none;">Sign In</a>
+      <button class="auth-tab active">Register</button>
+    </div>
+
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form action="/register" method="POST">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" type="text" name="fullName" placeholder="e.g. Amara Nakato"
+               value="<%= values.fullName || '' %>" required minlength="3">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" type="tel" name="phone" placeholder="0700000000 or +256700000000"
+               value="<%= values.phone || '' %>" required>
+        <div class="form-hint">Uganda format: 07XX or +2567XX</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email (optional)</label>
+        <input class="form-input" type="email" name="email" placeholder="your@email.com"
+               value="<%= values.email || '' %>">
+      </div>
+      <div class="form-group">
+        <label class="form-label">National ID (optional)</label>
+        <input class="form-input" type="text" name="nationalId" placeholder="CM9001001234…"
+               value="<%= values.nationalId || '' %>">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" name="password" placeholder="Min. 6 characters" required minlength="6">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input class="form-input" type="password" name="confirmPassword" placeholder="Repeat your password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create Account →</button>
+    </form>
+
+    <p class="auth-footer">Already have an account? <a href="/login">Sign in here</a></p>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

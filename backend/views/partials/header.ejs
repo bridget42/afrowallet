@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' — AfroWallet' : 'AfroWallet Uganda' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="<%= user ? '/dashboard' : '/' %>" class="navbar-brand">
+    <img src="/logo.png" alt="AfroWallet logo" class="brand-logo">
+    <span>AfroWallet</span>
+  </a>
+  <% if (user) { %>
+  <div class="navbar-links">
+    <a href="/dashboard"    class="nav-link">Home</a>
+    <a href="/send"         class="nav-link">Send</a>
+    <a href="/transactions" class="nav-link">History</a>
+    <a href="/wallet"       class="nav-link">Wallet</a>
+    <a href="/logout"       class="nav-logout">Sign out</a>
+  </div>
+  <% } else { %>
+  <div class="navbar-links">
+    <a href="/login"    class="nav-link">Login</a>
+    <a href="/register" class="nav-link">Register</a>
+  </div>
+  <% } %>
+</nav>

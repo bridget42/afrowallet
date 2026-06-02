@@ -1,0 +1,71 @@
+<% pageTitle = 'Transaction History' %>
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <a href="/dashboard" class="back-btn">←</a>
+  <h1>Transaction History</h1>
+</div>
+
+<div class="inner-body">
+
+  <!-- Filter chips -->
+  <div class="filters-row">
+    <a href="/transactions?filter=all&period=<%= period %>"      class="filter-chip <%= filter==='all'      ? 'active' : '' %>">All</a>
+    <a href="/transactions?filter=sent&period=<%= period %>"     class="filter-chip <%= filter==='sent'     ? 'active' : '' %>">Sent</a>
+    <a href="/transactions?filter=received&period=<%= period %>" class="filter-chip <%= filter==='received' ? 'active' : '' %>">Received</a>
+  </div>
+
+  <div class="period-chips" style="margin-bottom:16px;">
+    <a href="/transactions?filter=<%= filter %>&period=all"   class="filter-chip <%= period==='all'   ? 'active' : '' %>">All time</a>
+    <a href="/transactions?filter=<%= filter %>&period=today" class="filter-chip <%= period==='today' ? 'active' : '' %>">Today</a>
+    <a href="/transactions?filter=<%= filter %>&period=week"  class="filter-chip <%= period==='week'  ? 'active' : '' %>">This week</a>
+    <a href="/transactions?filter=<%= filter %>&period=month" class="filter-chip <%= period==='month' ? 'active' : '' %>">This month</a>
+  </div>
+
+  <% if (transactions && transactions.length > 0) { %>
+    <div class="tx-card">
+      <% transactions.forEach(tx => { %>
+        <div class="tx-item">
+          <div class="tx-icon <%= tx.type === 'deposit' ? 'deposit' : tx.type === 'withdrawal' ? 'withdrawal' : tx.direction %>">
+            <%= tx.type === 'deposit' ? '' : tx.type === 'withdrawal' ? '' : tx.direction === 'sent' ? '' : '' %>
+          </div>
+          <div class="tx-info">
+            <div class="tx-name">
+              <% if (tx.type === 'deposit') { %>Mobile Money Top-up
+              <% } else if (tx.type === 'withdrawal') { %>Withdrawal
+              <% } else { %><%= tx.direction === 'sent' ? (tx.receiver || 'Unknown') : (tx.sender || 'Unknown') %><% } %>
+            </div>
+            <div class="tx-date">
+              <%= new Date(tx.createdAt).toLocaleDateString('en-UG', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) %>
+              · <span class="badge badge-<%= tx.status === 'completed' ? 'green' : 'red' %>"><%= tx.status %></span>
+            </div>
+            <% if (tx.description) { %>
+              <div style="font-size:.76rem;color:var(--muted);margin-top:2px;"><%= tx.description %></div>
+            <% } %>
+          </div>
+          <div style="text-align:right;">
+            <div class="tx-amount <%= tx.type === 'deposit' ? 'deposit' : tx.type === 'withdrawal' ? 'withdrawal' : tx.direction %>">
+              <%= (tx.direction === 'sent' || tx.type === 'withdrawal') ? '' : '+' %> UGX <%= tx.amount.toLocaleString() %>
+            </div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:2px;"><%= tx.reference %></div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div style="margin-top:12px;text-align:center;font-size:.82rem;color:var(--muted);">
+      <%= transactions.length %> transaction<%= transactions.length !== 1 ? 's' : '' %> shown
+    </div>
+
+  <% } else { %>
+    <div class="tx-card">
+      <div class="tx-empty">
+        <div style="font-size:2.5rem;margin-bottom:10px;"></div>
+        No transactions found for this filter.<br>
+        <a href="/send" style="margin-top:12px;display:inline-block;" class="btn btn-primary btn-sm">Send Money</a>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

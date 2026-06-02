@@ -1,0 +1,13 @@
+{
+  "name": "afrowallet-uganda",
+  "version": "1.0.0",
+  "description": "AfroWallet Uganda — Full-stack QR Cash Transfer App",
+  "private": true,
+  "scripts": {
+    "backend":    "cd backend && npm run dev",
+    "mobile":     "cd mobile-app && npx expo start",
+    "install:all":"cd backend && npm install && cd ../mobile-app && npm install",
+    "start":      "cd backend && npm run dev"
+  },
+  "workspaces": ["backend", "mobile-app"]
+}

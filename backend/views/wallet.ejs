@@ -1,0 +1,101 @@
+<% pageTitle = 'My Wallet' %>
+<%- include('partials/header') %>
+
+<div class="wallet-header">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+    <a href="/dashboard" class="back-btn">←</a>
+    <h2 style="color:#fff;">My Wallet</h2>
+  </div>
+  <div class="balance-card">
+    <div class="balance-label">AfroWallet Balance</div>
+    <div class="balance-amount"><small>UGX</small><%= user.balance.toLocaleString() %></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:14px;">
+    <a href="/topup"    class="btn btn-white btn-sm" style="flex:1;justify-content:center;">Top Up</a>
+    <a href="/withdraw" class="btn btn-outline-white btn-sm" style="flex:1;justify-content:center;">Withdraw</a>
+    <a href="/send"     class="btn btn-outline-white btn-sm" style="flex:1;justify-content:center;">Send</a>
+  </div>
+</div>
+
+<div class="wallet-body">
+  <% if (success) { %><div class="alert alert-success"><%= success %></div><% } %>
+  <% if (error)   { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <div style="margin-bottom:20px;">
+    <div class="section-header">
+      <span class="section-title">Linked Accounts</span>
+    </div>
+
+    <% if (user.linkedAccounts && user.linkedAccounts.length > 0) { %>
+      <% user.linkedAccounts.forEach(acc => { %>
+        <div class="momo-option">
+          <div class="momo-logo <%= acc.provider === 'mtn_momo' ? 'mtn' : acc.provider === 'airtel_money' ? 'airtel' : 'bank' %>">
+            <%= acc.provider === 'mtn_momo' ? 'MTN' : acc.provider === 'airtel_money' ? 'AIR' : 'BNK' %>
+          </div>
+          <div class="momo-info">
+            <div class="momo-name"><%= acc.provider === 'mtn_momo' ? 'MTN Mobile Money' : acc.provider === 'airtel_money' ? 'Airtel Money' : 'Bank Account' %></div>
+            <div class="momo-sub"><%= acc.number %></div>
+          </div>
+          <span class="badge badge-green">Active</span>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-body" style="text-align:center;color:var(--muted);font-size:.88rem;">
+          No linked accounts yet. Add one below.
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Link new account -->
+    <div class="card">
+      <div class="card-body">
+        <div class="card-title">Link New Account</div>
+        <form action="/wallet/link" method="POST">
+          <div class="form-group">
+            <label class="form-label">Provider</label>
+            <select class="form-select" name="provider" required>
+              <option value="">Select provider</option>
+              <option value="mtn_momo">MTN Mobile Money</option>
+              <option value="airtel_money">Airtel Money</option>
+              <option value="bank">Bank Account</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Account Number / Phone</label>
+            <input class="form-input" type="text" name="number" placeholder="0700000000 or account number" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Link Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-header">
+      <span class="section-title">Account Info</span>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);font-size:.88rem;">Wallet ID</span>
+          <span style="font-size:.88rem;font-weight:600;font-family:monospace;"><%= user.walletId %></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);font-size:.88rem;">KYC Status</span>
+          <span class="badge badge-<%= user.kycStatus === 'verified' ? 'green' : 'amber' %>"><%= user.kycStatus %></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--muted);font-size:.88rem;">Total Sent</span>
+          <span style="font-size:.88rem;font-weight:600;color:var(--red);">UGX <%= (user.totalSent||0).toLocaleString() %></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;">
+          <span style="color:var(--muted);font-size:.88rem;">Total Received</span>
+          <span style="font-size:.88rem;font-weight:600;color:var(--green);">UGX <%= (user.totalReceived||0).toLocaleString() %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

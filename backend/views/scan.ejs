@@ -1,0 +1,116 @@
+<% pageTitle = 'Scan QR' %>
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <a href="/dashboard" class="back-btn">←</a>
+  <h1>Scan & Pay</h1>
+</div>
+
+<div class="inner-body">
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+  <% if (scanned) { %>
+    <div class="alert alert-success">
+      QR scanned! Sending to <strong><%= scanned.name %></strong> (<%= scanned.phone %>)
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-body">
+        <form action="/transfer" method="POST">
+          <input type="hidden" name="receiverPhone" value="<%= scanned.phone %>">
+          <div class="form-group">
+            <label class="form-label">Recipient</label>
+            <input class="form-input" value="<%= scanned.name %> (<%= scanned.phone %>)" disabled>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amount (UGX)</label>
+            <input class="form-input" type="number" name="amount" placeholder="Enter amount" min="500" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Note (optional)</label>
+            <input class="form-input" type="text" name="note" placeholder="e.g. For services">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Confirm & Pay</button>
+        </form>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- Camera-based QR scanner -->
+  <div class="scan-shell" id="scanShell">
+    <div class="scan-corners">
+      <div class="sc tl"></div><div class="sc tr"></div>
+      <div class="sc bl"></div><div class="sc br"></div>
+      <div class="scan-line"></div>
+    </div>
+    <div class="scan-tip">Point camera at the QR code</div>
+  </div>
+
+  <div id="videoContainer" style="display:none;border-radius:16px;overflow:hidden;margin-bottom:12px;position:relative;">
+    <video id="video" style="width:100%;display:block;" autoplay playsinline></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:16px;">
+    <button class="btn btn-primary" style="flex:1;" id="startScanBtn" onclick="startCamera()"> Start Camera</button>
+    <button class="btn btn-ghost" style="flex:1;" onclick="stopCamera()">✕ Stop</button>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Manual / paste QR data -->
+  <div class="card">
+    <div class="card-body">
+      <div class="card-title">Or Paste QR Data</div>
+      <form action="/scan" method="POST">
+        <div class="form-group">
+          <label class="form-label">QR Payload</label>
+          <textarea class="form-input" name="qrData" rows="4"
+            placeholder='{"userId":"...","walletId":"...","phone":"+256...","type":"personal"}'
+            style="resize:vertical;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Lookup Recipient →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+let stream = null;
+let scanning = false;
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const video = document.getElementById('video');
+    video.srcObject = stream;
+    document.getElementById('videoContainer').style.display = 'block';
+    document.getElementById('scanShell').style.display = 'none';
+    scanning = true;
+    scanFrame();
+  } catch(e) {
+    alert('Camera not available: ' + e.message + '\n\nUse the QR paste field below instead.');
+  }
+}
+
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  scanning = false;
+  document.getElementById('videoContainer').style.display = 'none';
+  document.getElementById('scanShell').style.display = 'flex';
+}
+
+function scanFrame() {
+  if (!scanning) return;
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    // jsQR integration — library would be loaded here in production
+    // For now show the paste field
+  }
+  requestAnimationFrame(scanFrame);
+}
+</script>
+
+<%- include('partials/footer') %>

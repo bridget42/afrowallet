@@ -1,0 +1,80 @@
+<% pageTitle = 'Top Up Wallet' %>
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <a href="/dashboard" class="back-btn">←</a>
+  <h1>Top Up Wallet</h1>
+</div>
+
+<div class="inner-body">
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+  <% if (success) { %><div class="alert alert-success"><%= success %></div><% } %>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;">
+        <span style="font-size:.85rem;color:var(--muted);">Current balance</span>
+        <span style="font-weight:700;color:var(--green);">UGX <%= user.balance.toLocaleString() %></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="card-title">Select Provider</div>
+      <form action="/topup" method="POST">
+        <div class="form-group">
+          <div class="momo-option" id="opt-mtn" onclick="selectProvider('mtn_momo')">
+            <div class="momo-logo mtn">MTN</div>
+            <div class="momo-info">
+              <div class="momo-name">MTN Mobile Money</div>
+              <div class="momo-sub">Deposit from your MTN MoMo</div>
+            </div>
+            <span id="chk-mtn" style="font-size:1.2rem;"></span>
+          </div>
+          <div class="momo-option" id="opt-air" onclick="selectProvider('airtel_money')">
+            <div class="momo-logo airtel">AIR</div>
+            <div class="momo-info">
+              <div class="momo-name">Airtel Money</div>
+              <div class="momo-sub">Deposit from your Airtel Money</div>
+            </div>
+            <span id="chk-air" style="font-size:1.2rem;"></span>
+          </div>
+          <input type="hidden" name="provider" id="providerInput" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mobile Money Number</label>
+          <input class="form-input" type="tel" name="mobileNumber" placeholder="0700000000" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Amount (UGX)</label>
+          <input class="form-input" type="number" name="amount" id="topupAmount" placeholder="Enter amount" min="1000" max="2000000" required>
+          <div class="quick-amounts" style="margin-top:10px;">
+            <button type="button" class="qa-amt" onclick="setTopup(10000)">10K</button>
+            <button type="button" class="qa-amt" onclick="setTopup(20000)">20K</button>
+            <button type="button" class="qa-amt" onclick="setTopup(50000)">50K</button>
+            <button type="button" class="qa-amt" onclick="setTopup(100000)">100K</button>
+            <button type="button" class="qa-amt" onclick="setTopup(500000)">500K</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-full">Deposit</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function selectProvider(p) {
+  document.getElementById('providerInput').value = p;
+  document.getElementById('opt-mtn').style.borderColor = p === 'mtn_momo' ? 'var(--blue)' : 'var(--border)';
+  document.getElementById('opt-air').style.borderColor = p === 'airtel_money' ? 'var(--blue)' : 'var(--border)';
+  document.getElementById('chk-mtn').textContent = p === 'mtn_momo' ? '' : '';
+  document.getElementById('chk-air').textContent = p === 'airtel_money' ? '' : '';
+}
+function setTopup(v) { document.getElementById('topupAmount').value = v; }
+</script>
+
+<%- include('partials/footer') %>

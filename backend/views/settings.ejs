@@ -1,0 +1,82 @@
+<% pageTitle = 'Settings' %>
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <a href="/dashboard" class="back-btn">←</a>
+  <h1>Settings</h1>
+</div>
+
+<div class="inner-body">
+  <% if (success) { %><div class="alert alert-success"><%= success %></div><% } %>
+  <% if (error)   { %><div class="alert alert-error"><%= error %></div><% } %>
+
+  <!-- Profile -->
+  <div style="text-align:center;padding:16px 0 24px;">
+    <div style="width:72px;height:72px;background:var(--blue-l);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;color:var(--blue);margin:0 auto 10px;">
+      <%= user.fullName.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase() %>
+    </div>
+    <div style="font-size:1.05rem;font-weight:600;"><%= user.fullName %></div>
+    <div style="font-size:.85rem;color:var(--muted);"><%= user.phone %></div>
+    <span class="badge badge-<%= user.kycStatus === 'verified' ? 'green' : 'amber' %>" style="margin-top:8px;">
+      KYC: <%= user.kycStatus %>
+    </span>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-body">
+      <div class="card-title">Edit Profile</div>
+      <form action="/settings/profile" method="POST">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" type="text" name="fullName" value="<%= user.fullName %>" required minlength="3">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" name="email" value="<%= user.email || '' %>" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone (read only)</label>
+          <input class="form-input" type="tel" value="<%= user.phone %>" disabled>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-body">
+      <div class="card-title">Change Password</div>
+      <form action="/settings/password" method="POST">
+        <div class="form-group">
+          <label class="form-label">Current Password</label>
+          <input class="form-input" type="password" name="currentPassword" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password</label>
+          <input class="form-input" type="password" name="newPassword" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm New Password</label>
+          <input class="form-input" type="password" name="confirmPassword" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Change Password</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-body">
+      <div class="card-title">Security & Compliance</div>
+      <div style="font-size:.88rem;color:var(--muted);line-height:1.7;">
+        <p>Sessions are secured with MongoDB-backed session store.</p>
+        <p>Passwords are hashed with bcrypt (salt rounds: 12).</p>
+        <p>OTP verification required at every login.</p>
+        <p>Complies with Bank of Uganda fintech guidelines.</p>
+      </div>
+    </div>
+  </div>
+
+  <a href="/logout" class="btn btn-danger btn-full" style="margin-top:8px;">Sign Out</a>
+</div>
+
+<%- include('partials/footer') %>

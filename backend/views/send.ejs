@@ -1,0 +1,86 @@
+<% pageTitle = 'Send Money' %>
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <a href="/dashboard" class="back-btn">←</a>
+  <h1>Send Money</h1>
+</div>
+
+<div class="inner-body">
+  <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+  <% if (success) { %><div class="alert alert-success"><%= success %></div><% } %>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:.85rem;color:var(--muted);">Your balance</span>
+        <span style="font-weight:700;color:var(--green);">UGX <%= user.balance.toLocaleString() %></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form action="/transfer" method="POST">
+        <div class="form-group">
+          <label class="form-label">Recipient Phone Number</label>
+          <input class="form-input" type="tel" name="receiverPhone"
+                 placeholder="0700000000 or +256700000000" required
+                 value="<%= prefill.receiverPhone || '' %>">
+          <div class="form-hint">Enter any AfroWallet user's phone number</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Amount (UGX)</label>
+          <input class="form-input" type="number" name="amount" id="amountInput"
+                 placeholder="Enter amount" min="500" max="5000000" required
+                 value="<%= prefill.amount || '' %>">
+          <div class="quick-amounts" style="margin-top:10px;">
+            <button type="button" class="qa-amt" onclick="setAmt(5000)">5K</button>
+            <button type="button" class="qa-amt" onclick="setAmt(10000)">10K</button>
+            <button type="button" class="qa-amt" onclick="setAmt(50000)">50K</button>
+            <button type="button" class="qa-amt" onclick="setAmt(100000)">100K</button>
+            <button type="button" class="qa-amt" onclick="setAmt(200000)">200K</button>
+            <button type="button" class="qa-amt" onclick="setAmt(500000)">500K</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Note (optional)</label>
+          <input class="form-input" type="text" name="note"
+                 placeholder="e.g. Rent for June" maxlength="100"
+                 value="<%= prefill.note || '' %>">
+        </div>
+
+        <hr class="divider">
+        <div style="background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:.88rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="color:var(--muted);">Transaction fee</span>
+            <span style="color:var(--green);font-weight:600;">FREE</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-weight:600;">Total deducted</span>
+            <span id="totalDisplay" style="font-weight:700;">UGX 0</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Send Money</button>
+      </form>
+    </div>
+  </div>
+
+  <div style="margin-top:14px;text-align:center;">
+    <a href="/scan" class="btn btn-outline btn-full">Scan QR to Pay</a>
+  </div>
+</div>
+
+<script>
+function setAmt(v){ document.getElementById('amountInput').value=v; updateTotal(); }
+function updateTotal(){
+  const v = parseInt(document.getElementById('amountInput').value)||0;
+  document.getElementById('totalDisplay').textContent = 'UGX ' + v.toLocaleString();
+}
+document.getElementById('amountInput').addEventListener('input', updateTotal);
+</script>
+
+<%- include('partials/footer') %>

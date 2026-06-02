@@ -1,0 +1,58 @@
+<% pageTitle = 'My QR Code' %>
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <a href="/dashboard" class="back-btn">←</a>
+  <h1>My QR Code</h1>
+</div>
+
+<div class="inner-body">
+  <div class="qr-container">
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px;">Show this to receive payments</p>
+    <div class="qr-frame">
+      <img src="<%= user.qrCode %>" alt="My QR Code">
+    </div>
+    <div class="qr-user-name"><%= user.fullName %></div>
+    <div class="qr-phone"><%= user.phone %></div>
+    <div class="qr-id-badge">Wallet: <%= user.walletId %></div>
+
+    <div class="share-actions">
+      <button class="share-btn" onclick="printQR()">Print</button>
+      <button class="share-btn" onclick="downloadQR()">Download</button>
+      <button class="share-btn" onclick="copyLink()">Copy</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="card-body">
+      <div class="card-title">QR Payload</div>
+      <pre style="background:var(--bg);padding:12px;border-radius:10px;font-size:.78rem;overflow-x:auto;white-space:pre-wrap;">{
+  "userId": "<%= user._id %>",
+  "walletId": "<%= user.walletId %>",
+  "phone": "<%= user.phone %>",
+  "type": "personal"
+}</pre>
+    </div>
+  </div>
+
+  <div style="margin-top:16px; text-align:center;">
+    <a href="/scan" class="btn btn-outline btn-full">Scan QR</a>
+  </div>
+</div>
+
+<script>
+function downloadQR() {
+  const img = document.querySelector('.qr-frame img');
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.download = 'afrowallet-qr.png';
+  a.click();
+}
+function printQR() { window.print(); }
+function copyLink() {
+  navigator.clipboard.writeText(window.location.origin + '/pay/<%= user.walletId %>');
+  alert('Payment link copied!');
+}
+</script>
+
+<%- include('partials/footer') %>
